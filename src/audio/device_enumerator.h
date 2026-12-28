@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../common/types.h"
-#include <locale>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -9,8 +9,8 @@ namespace pm
 {
 
 	struct audio_device_info {
-		std::wstring id;   // ID for WASAPI
-		std::wstring name; // friendly name
+		std::string id;    // PulseAudio sink/source name
+		std::string name;  // friendly name
 		device_type type;  // input or output
 		bool is_default;   // is system default
 	};

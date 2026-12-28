@@ -28,7 +28,7 @@ namespace pm
 		}
 
 		// start/stop capture
-		bool start_capture( const std::wstring& device_id = L"", bool loopback = true );
+		bool start_capture( const std::string& device_id = "", bool loopback = true );
 		void stop_capture( );
 		bool is_capturing( ) const
 		{

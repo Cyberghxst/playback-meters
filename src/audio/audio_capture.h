@@ -1,6 +1,6 @@
 #pragma once
 
-// WASAPI audio capture client
+// PulseAudio audio capture client (PipeWire via pulse compat)
 
 #include "../common/types.h"
 #include "../dsp/ring_buffer.h"
@@ -24,7 +24,7 @@ namespace pm
 
 		// start capturing from device
 		// if is_loopback is true, captures "what you hear" from output device
-		bool start( const std::wstring& device_id, bool is_loopback = false );
+		bool start( const std::string& device_id, bool is_loopback = false );
 		void stop( );
 
 		bool is_capturing( ) const
@@ -49,12 +49,21 @@ namespace pm
 			callback_ = std::move( callback );
 		}
 
+		// called by the PulseAudio read callback (mainloop thread)
+		void dispatch_samples( const sample_t* samples, size_t frame_count, int channels )
+		{
+			if ( callback_ )
+				callback_( samples, frame_count, channels );
+		}
+
 		// direct sample access (thread-safe)
 		size_t get_samples( sample_t* dest, size_t max_samples );
 		size_t samples_available( ) const;
 
-	private:
+		// public so the PulseAudio C callbacks can name the type
 		struct impl;
+
+	private:
 		std::unique_ptr< impl > impl_;
 
 		std::atomic< bool > capturing_{ false };

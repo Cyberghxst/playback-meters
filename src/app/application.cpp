@@ -198,7 +198,7 @@ namespace pm
 						if ( capturing ) {
 							audio_engine_->stop_capture( );
 						} else {
-							audio_engine_->start_capture( L"", true );
+							audio_engine_->start_capture( "", true );
 						}
 					}
 					ImGui::Separator( );
@@ -207,9 +207,7 @@ namespace pm
 					if ( ImGui::BeginMenu( "Output Devices (Loopback)" ) ) {
 						auto devices = audio_engine_->get_device_enumerator( ).get_output_devices( );
 						for ( const auto& dev : devices ) {
-							char name[ 256 ];
-							wcstombs( name, dev.name.c_str( ), sizeof( name ) );
-							if ( ImGui::MenuItem( name, nullptr, dev.is_default ) ) {
+							if ( ImGui::MenuItem( dev.name.c_str( ), nullptr, dev.is_default ) ) {
 								audio_engine_->start_capture( dev.id, true );
 							}
 						}
@@ -219,9 +217,7 @@ namespace pm
 					if ( ImGui::BeginMenu( "Input Devices" ) ) {
 						auto devices = audio_engine_->get_device_enumerator( ).get_input_devices( );
 						for ( const auto& dev : devices ) {
-							char name[ 256 ];
-							wcstombs( name, dev.name.c_str( ), sizeof( name ) );
-							if ( ImGui::MenuItem( name, nullptr, dev.is_default ) ) {
+							if ( ImGui::MenuItem( dev.name.c_str( ), nullptr, dev.is_default ) ) {
 								audio_engine_->start_capture( dev.id, false );
 							}
 						}

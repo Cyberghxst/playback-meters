@@ -8,7 +8,7 @@
 namespace pm
 {
 
-	// audio sample type (32-bit float for WASAPI compatibility)
+	// audio sample type (32-bit float, PA_SAMPLE_FLOAT32LE)
 	using sample_t = float;
 
 	// stereo sample pair

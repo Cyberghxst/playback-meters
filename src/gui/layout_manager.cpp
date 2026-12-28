@@ -1,4 +1,7 @@
 #include "layout_manager.h"
+
+#include <algorithm>
+#include <cstring>
 #include "imgui.h"
 
 namespace pm

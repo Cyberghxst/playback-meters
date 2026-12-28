@@ -1,4 +1,4 @@
-﻿# CMakeList.txt : Playback-Meters - Audio Metering Application
+# CMakeLists.txt : Playback-Meters - Audio Metering Application (Linux port)
 cmake_minimum_required(VERSION 3.14)
 
 project("playback-meters" VERSION 0.1.0 LANGUAGES C CXX)
@@ -7,11 +7,6 @@ project("playback-meters" VERSION 0.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Enable Hot Reload for MSVC compilers if supported.
-if (POLICY CMP0141)
-  cmake_policy(SET CMP0141 NEW)
-  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
-endif()
 
 include(FetchContent)
 
@@ -127,6 +122,7 @@ set(PM_HEADERS
     src/dsp/ring_buffer.h
     src/dsp/fft_processor.h
     src/dsp/loudness.h
+    src/dsp/note_utils.h
     
     # GUI
     src/gui/meter_panel.h
@@ -142,7 +138,11 @@ set(PM_HEADERS
     src/meters/waveform.h
 )
 
-add_executable(playback-meters WIN32 ${PM_SOURCES} ${PM_HEADERS})
+if(WIN32)
+  add_executable(playback-meters WIN32 ${PM_SOURCES} ${PM_HEADERS})
+else()
+  add_executable(playback-meters ${PM_SOURCES} ${PM_HEADERS})
+endif()
 
 target_include_directories(playback-meters PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -156,12 +156,26 @@ target_link_libraries(playback-meters PRIVATE
     kissfft_lib
 )
 
-# Windows-specific libraries
+# Platform audio / system libraries
 if(WIN32)
     target_link_libraries(playback-meters PRIVATE
         ole32
         winmm
         dwmapi
+    )
+else()
+    # PulseAudio (PipeWire pulse-compat on Linux Mint)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(PULSE REQUIRED libpulse)
+    find_package(OpenGL REQUIRED)
+    find_package(Threads REQUIRED)
+    target_include_directories(playback-meters PRIVATE ${PULSE_INCLUDE_DIRS})
+    target_link_libraries(playback-meters PRIVATE
+        ${PULSE_LIBRARIES}
+        OpenGL::GL
+        Threads::Threads
+        ${CMAKE_DL_LIBS}
+        m
     )
 endif()
 

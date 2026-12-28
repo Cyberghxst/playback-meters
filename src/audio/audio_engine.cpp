@@ -1,7 +1,6 @@
 #include "audio_engine.h"
 #include <algorithm>
 #include <cmath>
-#include <combaseapi.h>
 
 #undef max
 
@@ -19,12 +18,6 @@ namespace pm
 	{
 		if ( initialized_ )
 			return true;
-
-		// initialize COM for this thread (audio operations)
-		HRESULT hr = CoInitializeEx( nullptr, COINIT_MULTITHREADED );
-		if ( FAILED( hr ) && hr != RPC_E_CHANGED_MODE ) {
-			return false;
-		}
 
 		if ( !device_enumerator_.initialize( ) ) {
 			return false;
@@ -54,7 +47,7 @@ namespace pm
 		initialized_ = true;
 
 		// auto-start capturing system output (loopback)
-		start_capture( L"", true );
+		start_capture( "", true );
 
 		return true;
 	}
@@ -69,7 +62,7 @@ namespace pm
 		initialized_ = false;
 	}
 
-	bool audio_engine::start_capture( const std::wstring& device_id, bool loopback )
+	bool audio_engine::start_capture( const std::string& device_id, bool loopback )
 	{
 		return capture_.start( device_id, loopback );
 	}
