@@ -1,29 +1,30 @@
 #!/usr/bin/env bash
-# playback-meters (port a Linux) - instalador para Linux Mint / Ubuntu
-# Compila desde el código fuente de esta carpeta y deja el binario en ./build
+# playback-meters (Linux port) - installer for Linux Mint / Ubuntu
+# Builds from the source in this folder and leaves the binary in ./build
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-echo "== 1/4 Dependencias del sistema =="
+echo "== 1/4 System dependencies =="
 sudo apt-get update
 sudo apt-get install -y \
     build-essential cmake pkg-config git \
-    libpulse-dev libgl1-mesa-dev xorg-dev
+    libpulse-dev libgl1-mesa-dev xorg-dev \
+    libwayland-dev wayland-protocols libxkbcommon-dev
 
-echo "== 2/4 Configurando CMake (descarga GLFW, ImGui y kissFFT) =="
+echo "== 2/4 Configuring CMake (downloads GLFW, ImGui and kissFFT) =="
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
-echo "== 3/4 Compilando =="
+echo "== 3/4 Building =="
 cmake --build build -j"$(nproc)"
 
-echo "== 4/4 Listo =="
-echo "Binario:  $(pwd)/build/playback-meters"
-echo "Assets:   $(pwd)/build/assets (copiados junto al binario)"
+echo "== 4/4 Done =="
+echo "Binary:  $(pwd)/build/playback-meters"
+echo "Assets:  $(pwd)/build/assets (copied next to the binary)"
 echo
-echo "Para correrlo:"
+echo "To run it:"
 echo "  cd \"$(pwd)/build\" && ./playback-meters"
 echo
-echo "Captura por defecto: monitor de la salida de audio (lo que escuchas)."
-echo "En el menú Audio puedes cambiar de salida (loopback) o usar una entrada."
-echo "Requiere PipeWire/PulseAudio corriendo (en Mint viene por defecto)."
+echo "Default capture: monitor of the audio output (what you hear)."
+echo "In the Audio menu you can switch outputs (loopback) or use an input."
+echo "Requires PipeWire/PulseAudio running (included by default on Mint)."

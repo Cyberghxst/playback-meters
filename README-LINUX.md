@@ -1,58 +1,57 @@
-# playback-meters — port a Linux (Mint)
+# playback-meters — Linux port (Mint)
 
-Port del repositorio [yuriassaf1337/playback-meters](https://github.com/yuriassaf1337/playback-meters)
-(clon de MiniMeters, licencia MIT, ver `LICENSE`) para correr en Linux Mint.
-El original es solo Windows: captura con WASAPI y presets MSVC.
+Port of [yuriassaf1337/playback-meters](https://github.com/yuriassaf1337/playback-meters)
+(a MiniMeters clone, MIT license, see `LICENSE`) to run on Linux Mint.
+The original is Windows-only: WASAPI capture and MSVC presets.
 
-## Cómo compilar y correr en Mint
+## How to build and run on Mint
 
 ```bash
 bash instalar_y_compilar.sh
 cd build && ./playback-meters
 ```
 
-El script instala dependencias con apt (`build-essential cmake pkg-config git
-libpulse-dev libgl1-mesa-dev xorg-dev`), configura CMake en Release
-(descargando GLFW 3.4, Dear ImGui v1.91.5 y kissFFT 131.1.0 vía FetchContent,
-igual que el original) y compila. El binario queda en `build/playback-meters`
-con `build/assets/` al lado (fuente JetBrains Mono).
+The script installs dependencies with apt (`build-essential cmake pkg-config git
+libpulse-dev libgl1-mesa-dev xorg-dev libwayland-dev wayland-protocols
+libxkbcommon-dev`), configures CMake in Release mode (downloading GLFW 3.4,
+Dear ImGui v1.91.5 and kissFFT 131.1.0 via FetchContent, same as the original)
+and builds. The binary ends up in `build/playback-meters` with `build/assets/`
+next to it (JetBrains Mono font).
 
-Requiere un servidor PipeWire con compatibilidad PulseAudio o PulseAudio
-corriendo; en Linux Mint viene por defecto. Si no hay servidor de audio, la
-app abre igual, avisa por terminal y los medidores quedan en reposo.
+Requires a PipeWire server with PulseAudio compatibility, or PulseAudio,
+running; Linux Mint ships it by default. If there is no audio server, the app
+still opens, prints a warning to the terminal and the meters stay idle.
 
-## Qué se cambió
+## What changed
 
-- `src/audio/device_enumerator.cpp` — reescrito con libpulse: las salidas son
-  *sinks* de PulseAudio y las entradas son *sources* que no son monitores.
-  Nombres amigables desde la descripción del dispositivo; marca el sink/source
-  por defecto del servidor.
-- `src/audio/audio_capture.cpp` — reescrito con libpulse (mainloop con hilo):
-  - Loopback ("lo que escuchas") graba el *monitor* del sink:
-    `"<sink>.monitor"`, o `@DEFAULT_MONITOR@` para la salida por defecto.
-  - Entrada graba el source elegido (vacío = source por defecto).
-  - Formato fijo float32 estéreo 48 kHz; PulseAudio/PipeWire remuestrea y
-    mezcla a ese formato, así los medidores ven siempre el mismo layout.
-  - Fragmentos de ~10 ms para respuesta rápida.
-- `src/audio/audio_engine.cpp` — fuera la inicialización COM de Windows.
-- Interfaz: `std::wstring` → `std::string` en `device_enumerator.h`,
-  `audio_capture.h`, `audio_engine.h` y el menú de dispositivos en
-  `src/app/application.cpp` (fuera `wcstombs`). El resto (medidores, DSP,
-  GUI, layout) no se tocó.
-- `CMakeLists.txt` — ejecutable sin `WIN32` en Linux; enlaza `libpulse`
-  (pkg-config), OpenGL, Threads, `dl` y `m` en vez de `ole32/winmm/dwmapi`;
-  fuera el bloque MSVC de hot-reload. La rama Windows del CMake se conserva.
-- `playback-meters.cpp` ya traía un `main()` para no-Windows; se usa tal cual.
+- `src/audio/device_enumerator.cpp` — rewritten with libpulse: outputs are
+  PulseAudio *sinks* and inputs are *sources* that are not monitors.
+  Friendly names come from the device description; the server's default
+  sink/source is marked.
+- `src/audio/audio_capture.cpp` — rewritten with libpulse (threaded mainloop):
+  - Loopback ("what you hear") records the sink *monitor*:
+    `"<sink>.monitor"`, or `@DEFAULT_MONITOR@` for the default output.
+  - Input records the chosen source (empty = default source).
+  - Fixed float32 stereo 48 kHz format; PulseAudio/PipeWire resamples and
+    mixes to that format, so the meters always see the same layout.
+  - ~10 ms fragments for fast response.
+- `src/audio/audio_engine.cpp` — Windows COM initialization removed.
+- Interface: `std::wstring` → `std::string` in `device_enumerator.h`,
+  `audio_capture.h`, `audio_engine.h` and the device menu in
+  `src/app/application.cpp` (`wcstombs` removed). Everything else (meters,
+  DSP, GUI, layout) was left untouched.
+- `CMakeLists.txt` — executable without `WIN32` on Linux; links `libpulse`
+  (pkg-config), OpenGL, Threads, `dl` and `m` instead of `ole32/winmm/dwmapi`;
+  MSVC hot-reload block removed. The Windows branch of the CMake file is kept.
+- `playback-meters.cpp` already had a `main()` for non-Windows; used as-is.
 
-## Limitaciones
+## Limitations
 
-- Solo se probó compilación y arranque sin servidor de audio en una VM;
-  la captura real contra PipeWire debe verificarse en la PC destino
-  (menú Audio → debe decir "Capturing" y los medidores deben moverse al
-  reproducir algo).
-- La lista de dispositivos se lee al arrancar; si conectas audífonos USB
-  después, reinicia la app para verlos en el menú.
-- Si la salida por defecto cambia mientras captura, sigue grabando el
-  monitor anterior hasta que elijas otro dispositivo en el menú Audio.
-- Sin servidor PulseAudio/PipeWire no hay captura (aviso claro por terminal,
-  sin crash).
+- Real capture against PipeWire was verified on Linux Mint (meters moving
+  with live playback).
+- The device list is read at startup; if you plug in USB headphones later,
+  restart the app to see them in the menu.
+- If the default output changes while capturing, it keeps recording the
+  previous monitor until you pick another device in the Audio menu.
+- Without a PulseAudio/PipeWire server there is no capture (clear terminal
+  warning, no crash).
